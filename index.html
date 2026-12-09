@@ -126,6 +126,20 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
 .tarifas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 [hidden]{display:none!important}
 .campo{display:flex;flex-direction:column;gap:8px}
+.svc[data-e="revision"]{border-left-color:var(--warn)} .svc[data-e="rechazado"]{border-left-color:var(--muted)}
+.pill.revision,.pill.PENDING_REVIEW,.pill.UNVERIFIED,.pill.abierto{color:var(--warn)}
+.pill.rechazado,.pill.atendido{color:var(--muted)}
+.pill.VERIFIED{color:var(--ok)} .pill.REJECTED,.pill.SUSPENDED{color:var(--crit)}
+.ficha{flex-direction:column;align-items:stretch!important;gap:10px!important}
+.ficha-cab{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.ficha .btns .btn{flex:0 1 auto}
+.hist{list-style:none;margin:0;padding:0;font-size:.85rem;display:flex;flex-direction:column;gap:6px}
+.hist li{border-left:3px solid var(--line);padding-left:10px;overflow-wrap:anywhere}
+.alerta{border-left:4px solid var(--crit);background:var(--accent-soft);padding:8px 12px;border-radius:4px;font-size:.85rem}
+details summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--muted)}
+details ul{margin:8px 0 0;padding-left:18px;font-size:.85rem;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:16px;width:min(520px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.55)}
 a.btn{text-decoration:none;text-align:center;color:var(--ink)}
 a.btn.primary{color:var(--accent-ink)}
 .mapa{height:230px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);position:relative;z-index:0}
@@ -175,7 +189,25 @@ a.btn.primary{color:var(--accent-ink)}
 
   <!-- CLIENTE -->
   <section class="view" id="v-cliente">
-    <div class="card">
+    <div class="card" id="cardCuenta" hidden>
+      <h2>Mi cuenta</h2>
+      <p class="lead" id="cuentaMsg"></p>
+      <p class="banner" id="cuentaInfo" hidden></p>
+      <form id="fRegistro" hidden>
+        <label for="rNombre">Nombre completo<input id="rNombre" required maxlength="80" autocomplete="name"></label>
+        <div class="row2">
+          <label for="rDoc">Documento de identidad<input id="rDoc" required maxlength="24"></label>
+          <label for="rNac">Nacionalidad<input id="rNac" required maxlength="40" value="Boliviana"></label>
+        </div>
+        <div class="row2">
+          <label for="rTel">Teléfono<input id="rTel" type="tel" required maxlength="24" inputmode="tel" autocomplete="tel"></label>
+          <label for="rCorreo">Correo electrónico<input id="rCorreo" type="email" readonly></label>
+        </div>
+        <label class="check" for="rTerminos"><input type="checkbox" id="rTerminos" required><span>Acepto los términos y la declaración de uso legítimo<small class="terminosTxt"></small></span></label>
+        <button class="btn primary" type="submit" id="bRegistro">Enviar para verificación</button>
+      </form>
+    </div>
+    <div class="card" id="cardPedido">
       <h2>Pedir un chofer de seguridad</h2>
       <p class="lead">Lo recogemos, lo llevamos y lo esperamos afuera hasta que termine. Usted está protegido durante todo el paquete.</p>
       <form id="fPedido" autocomplete="on">
@@ -221,6 +253,26 @@ a.btn.primary{color:var(--accent-ink)}
           <label for="tel">Teléfono<input id="tel" type="tel" required maxlength="24" autocomplete="tel" inputmode="tel"></label>
         </div>
         <label for="notas">Indicaciones para el chofer (opcional)<textarea id="notas" maxlength="300" placeholder="Acompañantes, paradas, entrada del edificio…"></textarea></label>
+        <label for="finalidad">Motivo del servicio<select id="finalidad" required>
+          <option value="">Elija una opción</option>
+          <option value="personal">Protección personal</option>
+          <option value="traslados">Acompañamiento durante traslados</option>
+          <option value="empresarial">Protección empresarial</option>
+          <option value="familiar">Protección familiar</option>
+          <option value="preventivo">Acompañamiento preventivo</option>
+          <option value="amenazas">Protección ante amenazas</option>
+          <option value="otro">Otro motivo</option>
+        </select></label>
+        <label for="finalidadOtro" id="lFinalidadOtro" hidden>Describa el motivo<textarea id="finalidadOtro" maxlength="300"></textarea></label>
+        <label class="check" for="declaro"><input type="checkbox" id="declaro" required><span>Declaración de uso legítimo<small class="terminosTxt"></small></span></label>
+        <details><summary>Para qué sirve y para qué no sirve este servicio</summary>
+          <ul>
+            <li>Sirve para protección personal, familiar y empresarial, traslados seguros, viajes y acompañamiento preventivo o ante amenazas.</li>
+            <li>No se presta para intimidar, amenazar o agredir a terceros, cobranzas violentas, evadir controles policiales o judiciales, ni para facilitar ninguna actividad ilícita.</li>
+            <li>La empresa puede revisar, suspender o rechazar una solicitud por motivos objetivos de seguridad o legales. Una revisión no es una acusación.</li>
+            <li>Sus datos se tratan como confidenciales y solo los ve el personal autorizado.</li>
+          </ul>
+        </details>
         <div class="total"><span>Total del paquete<br><span class="note" id="tarifaNota">Tarifas de ejemplo</span></span><b id="total">—</b></div>
         <button class="btn primary" type="submit" id="bPedir">Pedir chofer</button>
       </form>
@@ -243,6 +295,11 @@ a.btn.primary{color:var(--accent-ink)}
     </div>
     <h2>Mi servicio</h2>
     <div id="miServicio"></div>
+    <div class="card" id="cardIncidente" hidden>
+      <h2>Seguridad del chofer</h2>
+      <p class="note">Usted no está obligado a cumplir una instrucción que considere ilegal o peligrosa. Si algo no está bien, repórtelo a la central.</p>
+      <button class="btn danger" type="button" data-incidente="">Reportar incidente o pedir asistencia</button>
+    </div>
     <h2>Solicitudes disponibles</h2>
     <div id="disponibles"></div>
   </section>
@@ -261,6 +318,28 @@ a.btn.primary{color:var(--accent-ink)}
         <thead><tr><th>Estado</th><th>Recogida</th><th>Cliente</th><th>Ruta</th><th>Servicio</th><th>Chofer</th><th>Total</th><th></th></tr></thead>
         <tbody id="tabla"></tbody>
       </table></div>
+    </div>
+    <div class="card" id="cardIncidentes" hidden>
+      <h2>Incidentes reportados por choferes</h2>
+      <ul class="lista" id="listaIncidentes"></ul>
+    </div>
+    <div class="card" id="cardAdmision" hidden>
+      <h2>Admisión de clientes</h2>
+      <p class="note">Client Trust &amp; Safety. Una alerta no es una prueba: toda decisión la toma una persona y queda registrada con su motivo.</p>
+      <div class="stats" id="statsAdm"></div>
+      <label for="filtroAdm">Mostrar<select id="filtroAdm">
+        <option value="PENDING_REVIEW">Pendientes de revisión</option>
+        <option value="UNVERIFIED">Con información pedida</option>
+        <option value="VERIFIED">Verificados</option>
+        <option value="REJECTED">Rechazados</option>
+        <option value="SUSPENDED">Suspendidos</option>
+        <option value="">Todos</option>
+      </select></label>
+      <ul class="lista" id="listaClientes"></ul>
+      <h3>Verificación externa</h3>
+      <ul class="lista" id="listaIntegraciones"></ul>
+      <h3>Registro de auditoría</h3>
+      <ul class="hist" id="listaAuditoria"></ul>
     </div>
     <div class="card">
       <h2>Tarifas</h2>
@@ -298,6 +377,17 @@ a.btn.primary{color:var(--accent-ink)}
     </div>
   </section>
 </main>
+<dialog id="dlg">
+  <form id="fDlg">
+    <h2 id="dlgTitulo"></h2>
+    <p class="note" id="dlgNota"></p>
+    <label for="dlgTipo" id="lDlgTipo" hidden><span id="dlgTipoTxt"></span><select id="dlgTipo"></select></label>
+    <label for="dlgMotivo"><span id="dlgMotivoTxt"></span><textarea id="dlgMotivo" required maxlength="600"></textarea></label>
+    <label for="dlgExtra" id="lDlgExtra" hidden><span id="dlgExtraTxt"></span><textarea id="dlgExtra" maxlength="300"></textarea></label>
+    <label class="check" for="dlgCheck" id="lDlgCheck" hidden><input type="checkbox" id="dlgCheck"><span id="dlgCheckTxt"></span></label>
+    <div class="btns"><button class="btn" type="button" id="dlgCancelar">Cancelar</button><button class="btn primary" type="submit">Guardar</button></div>
+  </form>
+</dialog>
 <div id="msg" role="alert"></div>
 
 <script>
@@ -311,7 +401,7 @@ function lsSet(k,v){MEM[k]=JSON.stringify(v);try{localStorage.setItem(k,MEM[k])}
 
 var TARIFAS_EJEMPLO={sedan4:180,sedan8:320,suv4:240,suv8:420,van4:280,van8:480,armado4:60,armado8:100,moneda:"USD"};
 var VEH={sedan:"Sedán ejecutivo",suv:"SUV de alta gama",van:"Van ejecutiva"};
-var EST={solicitado:"Buscando chofer",asignado:"Chofer asignado",en_camino:"Chofer en camino",a_bordo:"Cliente a bordo",esperando:"Esperando afuera",finalizado:"Finalizado",cancelado:"Cancelado"};
+var EST={solicitado:"Buscando chofer",asignado:"Chofer asignado",en_camino:"Chofer en camino",a_bordo:"Cliente a bordo",esperando:"Esperando afuera",finalizado:"Finalizado",cancelado:"Cancelado",revision:"En revisión",rechazado:"No aceptado"};
 var PASOS=[["asignado","Chofer asignado"],["en_camino","En camino"],["a_bordo","A bordo"],["esperando","Lo espera afuera"],["finalizado","Finalizado"]];
 var ORDEN={solicitado:0,asignado:1,en_camino:2,a_bordo:3,esperando:4,finalizado:5};
 var ACTIVOS=["asignado","en_camino","a_bordo","esperando"];
@@ -512,6 +602,7 @@ function iniciarFirebase(cfg){
     $("cardChofer").hidden=true;
     firebase.auth().onAuthStateChanged(function(u){
       cortar();S.servicios=[];S.personal=[];S.rol="";
+      Object.assign(S,{cliente:null,clienteListo:false,clientes:[],auditoria:[],incidentes:[],integ:{}});incVistos=null;
       if(!u){S.uid=null;S.correo="";$("quien").hidden=true;conn("local","Sin ingresar");ruta();pintar();return}
       S.uid=u.uid;S.correo=String(u.email||"").toLowerCase();
       $("quien").hidden=false;$("quienTxt").textContent=S.correo;conn("","Conectando…");
@@ -533,6 +624,7 @@ function suscribir(){
   subs.push(S.fs.doc("config/tarifas").onSnapshot(function(d){
     if(d.exists){S.tarifas=Object.assign({},TARIFAS_EJEMPLO,d.data());S.tarifasPropias=true}pintarTarifas();pintar();
   },function(){}));
+  suscribirAdmision();
   $("cardPersonal").hidden=S.rol!=="central";
   if(S.rol==="central")subs.push(S.fs.collection("personal").onSnapshot(function(snap){
     S.personal=snap.docs.map(function(d){var o=d.data();o.correo=d.id;return o});pintarPersonal();
@@ -544,6 +636,260 @@ function pintarPersonal(){
       (p.correo===S.correo?"":'<button class="btn danger small" type="button" data-quitar="'+esc(p.correo)+'">Quitar</button>')+"</li>";
   }).join("");
 }
+
+/* ---------- admisión y confianza (Client Trust & Safety) ----------
+   Datos en Firestore: clientes/{uid}, auditoria/{id} (solo se agrega), incidentes/{id}, config/integraciones.
+   Las reglas de Firestore son las que hacen cumplir quién puede pedir y quién decide; esto es la pantalla. */
+var TERMINOS_VERSION="2026-12-09";
+var TERMINOS_TXT="Declaro que utilizaré los servicios de protección personal exclusivamente para finalidades legítimas. Entiendo que está prohibido utilizar la plataforma o los servicios de sus escoltas para facilitar actividades ilícitas, intimidar a terceros, evadir a las autoridades o participar en operaciones criminales. Acepto que la empresa pueda revisar, suspender o rechazar solicitudes cuando existan motivos objetivos y legalmente admisibles.";
+var EST_CLI={UNVERIFIED:"Información pedida",PENDING_REVIEW:"Pendiente de revisión",VERIFIED:"Verificado",REJECTED:"Rechazado",SUSPENDED:"Suspendido"};
+var PASO_CLI={PENDING_REVIEW:["VERIFIED","UNVERIFIED","REJECTED"],UNVERIFIED:["VERIFIED","REJECTED"],VERIFIED:["SUSPENDED","PENDING_REVIEW"],REJECTED:["PENDING_REVIEW"],SUSPENDED:["VERIFIED","REJECTED"]};
+var ACC_CLI={VERIFIED:"Aprobar",UNVERIFIED:"Pedir información",REJECTED:"Rechazar",SUSPENDED:"Suspender",PENDING_REVIEW:"Enviar a revisión"};
+var FINALIDAD={personal:"Protección personal",traslados:"Acompañamiento durante traslados",empresarial:"Protección empresarial",familiar:"Protección familiar",preventivo:"Acompañamiento preventivo",amenazas:"Protección ante amenazas",otro:"Otro motivo"};
+var CLASIF=[["REQUIRES_REVIEW","Riesgo no resuelto en la revisión"],["PROHIBITED_PURPOSE","Finalidad prohibida, con hechos documentados"],["INFO_FALSA","Información falsa relevante"],["OTRO","Otro motivo objetivo"]];
+var TIPO_INC=[["fuera_funciones","Me piden algo fuera de mis funciones"],["amenaza","Amenaza contra mí o contra terceros"],["ilicito","Intento de usar el servicio para algo ilícito"],["otro","Otra situación sospechosa o peligrosa"]];
+/* Integraciones externas: ninguna está conectada. Para conectar una se agrega aquí su función consultar(uid). */
+var INTEGRACIONES=[
+  {id:"identidad",nombre:"Verificación de identidad con proveedor externo",nota:"Sin proveedor conectado. Requiere contrato y credenciales del proveedor."},
+  {id:"antecedentes",nombre:"Consulta de antecedentes en fuentes oficiales",nota:"Desactivada hasta contar con aprobación legal y técnica en Bolivia.",bloqueada:true}];
+Object.assign(S,{cliente:null,clienteListo:false,clientes:[],auditoria:[],incidentes:[],integ:{}});
+var fichas={},vistos={},incVistos=null;
+
+function puedePasar(a,b){return (PASO_CLI[a]||[]).indexOf(b)>=0}
+function llano(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
+/* Motor de alertas: solo marca para revisión humana. Nunca rechaza ni califica a nadie. */
+var REGLAS=[
+  ["intimidacion","Menciona intimidar, agredir o cobrar a un tercero",/\b(intimid\w*|amenazar(l[oae]s?)?|asustar(l[oae]s?)?|dar(le|les)? un susto|golpear\w*|agredir\w*|cobrar(le|les)? (una |la |esa )?deuda|cobranza)\b/],
+  ["evasion","Menciona evitar controles o a las autoridades",/\b(evadir|esquivar|burlar|evitar (el |la |los |las |un |una )?(control\w*|reten\w*|tranca\w*|policia\w*)|sin que (la )?policia|escapar de la (policia|justicia)|fug(a|ar\w*)|profug\w*)\b/],
+  ["ilicito","Menciona una actividad que podría ser ilícita",/\b(droga\w*|cocaina|narco\w*|contrabando|mercaderia ilegal|lavado de dinero|dinero sucio|extorsi\w*|secuestr\w*|armas? (sin|ilegal\w*))\b/],
+  ["funciones","Pide algo fuera de las funciones del chofer",/\b((chofer|escolta) (que )?(dispare|golpee|pegue|amenace)|sin (hacer )?preguntas|no (haga|hagan) preguntas|(lleve|entregue|transporte) (un |el |unos )?(paquete|encargo|bulto)s? (sin|cerrad\w*))\b/],
+  ["personal","Contiene una amenaza hacia el personal",/\b(si (el )?(chofer|escolta) (habla|cuenta|dice)|l[oe]s? (mato|matamos)|se atenga a las consecuencias)\b/]];
+function comparteNombre(a,b){
+  var x=llano(a).split(/\s+/).filter(function(p){return p.length>2});
+  var y=llano(b).split(/\s+/);
+  return !x.length||x.some(function(p){return y.indexOf(p)>=0});
+}
+function evaluar(s,perfil){
+  var t=llano([s.finalidadOtro,s.notas,s.origen,s.destino].join(" · ")),a=[];
+  REGLAS.forEach(function(r){if(r[2].test(t))a.push({codigo:r[0],texto:r[1],bloquea:true})});
+  if(perfil&&s.nombre&&!comparteNombre(s.nombre,perfil.nombre))a.push({codigo:"identidad",texto:"El nombre del pedido no coincide con el del registro",bloquea:false});
+  return a;
+}
+function bloquea(a){return a.some(function(x){return x.bloquea})}
+function nivel(a){return bloquea(a)?"REQUIRES_REVIEW":"LOW_RISK"}
+function enRevision(s){return s.estado==="revision"||(S.modo==="fb"&&s.estado==="solicitado"&&!s.revisado&&bloquea(evaluar(s)))}
+function admitido(){return S.modo!=="fb"||!!S.rol||!!(S.cliente&&S.cliente.estado==="VERIFIED")}
+function perfilDe(uid){return S.clientes.filter(function(c){return c.uid===uid})[0]}
+function cuando(ts){var d=new Date(Number(ts)),p=function(n){return String(n).padStart(2,"0")};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes())}
+
+/* Toda decisión va en un mismo lote con su entrada de auditoría; las reglas rechazan la decisión sin ella. */
+function auditar(lote,e){var ref=S.fs.collection("auditoria").doc();e.por=S.correo;e.porNombre=S.chofer.nombre;e.ts=Date.now();lote.set(ref,e);return ref.id}
+function decidir(ref,campos,e){var b=S.fs.batch();campos.rev=auditar(b,e);b.update(ref,campos);return b.commit()}
+function consultarIntegracion(id,uid,autorizacion){
+  var i=INTEGRACIONES.filter(function(x){return x.id===id})[0];
+  if(!i||i.bloqueada||!S.integ[id]||typeof i.consultar!=="function")return Promise.reject(new Error("integracion_no_disponible"));
+  return i.consultar(uid).then(function(res){
+    var b=S.fs.batch();auditar(b,{tipo:"integracion",objetivo:uid,accion:"CONSULTA_EXTERNA",fuente:id,autorizacion:String(autorizacion||""),motivo:"Consulta a fuente externa"});
+    return b.commit().then(function(){return res});
+  });
+}
+
+var dlgOk=null;
+function cerrarDlg(v){var f=dlgOk;dlgOk=null;if($("dlg").open)$("dlg").close();if(f)f(v)}
+function preguntar(o){
+  $("dlgTitulo").textContent=o.titulo;$("dlgNota").textContent=o.nota||"";$("dlgNota").hidden=!o.nota;
+  $("dlgMotivoTxt").textContent=o.motivo;$("dlgMotivo").value="";
+  $("lDlgTipo").hidden=!o.tipos;$("dlgTipoTxt").textContent=o.tipoTxt||"";
+  $("dlgTipo").innerHTML=(o.tipos||[]).map(function(t){return '<option value="'+esc(t[0])+'">'+esc(t[1])+"</option>"}).join("");
+  $("lDlgExtra").hidden=!o.extra;$("dlgExtraTxt").textContent=o.extra||"";$("dlgExtra").value="";$("dlgExtra").required=!!o.extra;
+  $("lDlgCheck").hidden=!o.check;$("dlgCheckTxt").textContent=o.check||"";$("dlgCheck").checked=false;
+  cerrarDlg(null);$("dlg").showModal();
+  return new Promise(function(ok){dlgOk=ok});
+}
+$("fDlg").addEventListener("submit",function(e){e.preventDefault();
+  cerrarDlg({motivo:$("dlgMotivo").value.trim(),tipo:$("lDlgTipo").hidden?"":$("dlgTipo").value,extra:$("dlgExtra").value.trim(),check:$("dlgCheck").checked})});
+$("dlgCancelar").addEventListener("click",function(){cerrarDlg(null)});
+$("dlg").addEventListener("cancel",function(){cerrarDlg(null)});
+function falla(){aviso("No se pudo guardar. Revise su conexión o sus permisos.")}
+
+function decidirCliente(uid,nuevo){
+  var c=perfilDe(uid);
+  if(!c||!puedePasar(c.estado,nuevo)){aviso("Ese cambio no está permitido desde el estado actual.");return}
+  var cierra=nuevo==="REJECTED"||nuevo==="SUSPENDED",titulo=c.estado==="SUSPENDED"&&nuevo==="VERIFIED"?"Reactivar":ACC_CLI[nuevo];
+  preguntar({titulo:titulo+": "+c.nombre,nota:"El motivo queda en el registro interno. El cliente no lo ve.",motivo:"Motivo de la decisión",
+    tipos:cierra?CLASIF:null,tipoTxt:"Clasificación",extra:nuevo==="UNVERIFIED"?"Qué información necesita (el cliente sí ve este texto)":""})
+  .then(function(r){
+    if(!r||!r.motivo)return;
+    return decidir(S.fs.doc("clientes/"+uid),{estado:nuevo,mensaje:nuevo==="UNVERIFIED"?r.extra:"",actualizado:Date.now()},
+      {tipo:"cliente",objetivo:uid,nombre:c.nombre,accion:nuevo,antes:c.estado,despues:nuevo,motivo:r.motivo,clasificacion:r.tipo})
+      .then(function(){aviso("Decisión guardada.")},falla);
+  });
+}
+function decidirServicio(id,aprobar){
+  var s=porId(id);if(!s||!enRevision(s))return;
+  var al=evaluar(s,perfilDe(s.uid));
+  preguntar({titulo:(aprobar?"Aprobar solicitud de ":"Rechazar solicitud de ")+s.nombre,nota:"El motivo queda en el registro interno. El cliente no lo ve.",motivo:"Motivo de la decisión",
+    tipos:aprobar?null:CLASIF,tipoTxt:"Clasificación"})
+  .then(function(r){
+    if(!r||!r.motivo)return;
+    var nuevo=aprobar?"solicitado":"rechazado";
+    return decidir(S.fs.doc("servicios/"+id),aprobar?{estado:nuevo,revisado:true}:{estado:nuevo},
+      {tipo:"servicio",objetivo:id,cliente:s.uid||"",nombre:s.nombre,accion:aprobar?"SERVICIO_APROBADO":"SERVICIO_RECHAZADO",antes:s.estado,despues:nuevo,motivo:r.motivo,
+       clasificacion:r.tipo,nivel:nivel(al),alertas:al.map(function(x){return x.codigo}).join(",")})
+      .then(function(){aviso("Decisión guardada.")},falla);
+  });
+}
+function reportarIncidente(servicioId){
+  preguntar({titulo:"Reportar a la central",nota:"Usted no está obligado a cumplir una instrucción que considere ilegal o peligrosa.",motivo:"Describa lo que pasó",
+    tipos:TIPO_INC,tipoTxt:"Qué ocurre",check:"Necesito asistencia de la central ahora"})
+  .then(function(r){
+    if(!r||!r.motivo)return;
+    return S.fs.collection("incidentes").add({servicioId:servicioId||"",tipo:r.tipo,detalle:r.motivo,asistencia:r.check,autorUid:S.uid,autor:S.chofer.nombre,correo:S.correo,ts:Date.now(),estado:"abierto"})
+      .then(function(){aviso(r.check?"Reporte enviado. La central fue avisada de que necesita asistencia.":"Reporte enviado a la central.")},falla);
+  });
+}
+function atenderIncidente(id){
+  var i=S.incidentes.filter(function(x){return x.id===id})[0];if(!i)return;
+  preguntar({titulo:"Marcar incidente como atendido",motivo:"Qué se hizo"}).then(function(r){
+    if(!r||!r.motivo)return;
+    return decidir(S.fs.doc("incidentes/"+id),{estado:"atendido",atendidoPor:S.correo,atendidoTs:Date.now(),nota:r.motivo},
+      {tipo:"incidente",objetivo:id,nombre:i.autor,accion:"INCIDENTE_ATENDIDO",antes:"abierto",despues:"atendido",motivo:r.motivo}).then(function(){aviso("Incidente atendido.")},falla);
+  });
+}
+
+function pintarCuenta(){
+  var fb=S.modo==="fb"&&!!S.uid&&!S.rol;
+  $("cardCuenta").hidden=!fb;$("cardPedido").hidden=!admitido();
+  $("cardIncidente").hidden=!(S.modo==="fb"&&S.rol);
+  if(!fb)return;
+  var e=S.cliente?S.cliente.estado:"",form=S.clienteListo&&(!S.cliente||e==="UNVERIFIED");
+  $("cuentaMsg").textContent=!S.clienteListo?"Cargando su cuenta…":
+    {"":"Para pedir un servicio necesitamos verificar su identidad. Se hace una sola vez.",
+     PENDING_REVIEW:"Estamos verificando su cuenta. Le avisaremos aquí cuando esté lista.",
+     UNVERIFIED:"Necesitamos información adicional para completar su registro.",
+     VERIFIED:"Cuenta verificada."}[e]||"Por el momento no podemos aceptar su solicitud de servicio.";
+  var info=e==="UNVERIFIED"&&S.cliente.mensaje;
+  $("cuentaInfo").hidden=!info;$("cuentaInfo").textContent=info||"";
+  if(form&&$("fRegistro").hidden){
+    var c=S.cliente||{};
+    $("rNombre").value=c.nombre||S.yo.nombre||"";$("rDoc").value=c.documento||"";$("rNac").value=c.nacionalidad||"Boliviana";
+    $("rTel").value=c.tel||S.yo.tel||"";$("rCorreo").value=S.correo;$("rTerminos").checked=false;
+  }
+  $("fRegistro").hidden=!form;
+  if(e==="VERIFIED"){if(!$("nombre").value)$("nombre").value=S.cliente.nombre||"";if(!$("tel").value)$("tel").value=S.cliente.tel||""}
+}
+function pintarAdmision(){
+  var central=S.modo==="fb"&&S.rol==="central";
+  $("cardAdmision").hidden=!central;$("cardIncidentes").hidden=!central;
+  if(!central)return;
+  var n=function(e){return S.clientes.filter(function(c){return c.estado===e}).length};
+  var abiertos=S.incidentes.filter(function(i){return i.estado==="abierto"}).length;
+  $("statsAdm").innerHTML=[[n("PENDING_REVIEW"),"Clientes por revisar"],[n("VERIFIED"),"Verificados"],[S.servicios.filter(enRevision).length,"Solicitudes en revisión"],[abiertos,"Incidentes abiertos"]]
+    .map(function(x){return '<div class="stat"><b>'+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("");
+  var f=$("filtroAdm").value,lista=S.clientes.filter(function(c){return !f||c.estado===f}).sort(function(a,b){return (b.actualizado||0)-(a.actualizado||0)});
+  $("listaClientes").innerHTML=lista.length?lista.map(function(c){
+    var h='<li class="ficha"><div class="ficha-cab"><span><b>'+esc(c.nombre)+'</b><br><span class="note">'+esc(c.correo)+'</span></span>'+
+      '<span class="btns"><span class="pill '+esc(c.estado)+'">'+esc(EST_CLI[c.estado]||c.estado)+'</span><button class="btn small" type="button" data-ficha="'+esc(c.uid)+'">'+(fichas[c.uid]?"Cerrar ficha":"Ver ficha")+"</button></span></div>";
+    if(fichas[c.uid]){
+      var t=c.terminos||{};
+      h+='<dl class="route"><dt>Documento</dt><dd>'+esc(c.documento)+"</dd><dt>Nacionalidad</dt><dd>"+esc(c.nacionalidad)+"</dd><dt>Teléfono</dt><dd>"+esc(c.tel)+
+        "</dd><dt>Registro</dt><dd>"+(c.creado?cuando(c.creado):"—")+"</dd><dt>Términos</dt><dd>versión "+esc(t.version||"—")+(t.ts?" · aceptados el "+cuando(t.ts):"")+"</dd>"+
+        (c.mensaje?"<dt>Pedido al cliente</dt><dd>"+esc(c.mensaje)+"</dd>":"")+"</dl>";
+      var hist=S.auditoria.filter(function(a){return a.objetivo===c.uid||a.cliente===c.uid});
+      h+='<ul class="hist">'+(hist.length?hist.map(lineaAud).join(""):"<li>Sin decisiones registradas.</li>")+"</ul>";
+      h+='<div class="btns">'+(PASO_CLI[c.estado]||[]).map(function(x){
+        return '<button class="btn small '+(x==="VERIFIED"?"primary":x==="REJECTED"||x==="SUSPENDED"?"danger":"")+'" type="button" data-cli="'+esc(c.uid)+'" data-nuevo="'+x+'">'+(c.estado==="SUSPENDED"&&x==="VERIFIED"?"Reactivar":ACC_CLI[x])+"</button>"}).join("")+"</div>";
+    }
+    return h+"</li>";
+  }).join(""):"<li>No hay clientes en este estado.</li>";
+  $("listaIntegraciones").innerHTML=INTEGRACIONES.map(function(i){
+    return '<li><label class="check" style="flex:1"><input type="checkbox" data-integ="'+i.id+'"'+(S.integ[i.id]&&!i.bloqueada?" checked":"")+(i.bloqueada?" disabled":"")+"><span>"+esc(i.nombre)+"<small>"+esc(i.nota)+"</small></span></label></li>"}).join("");
+  $("listaAuditoria").innerHTML=S.auditoria.length?S.auditoria.slice(0,40).map(lineaAud).join(""):"<li>Todavía no hay registros.</li>";
+  $("listaIncidentes").innerHTML=S.incidentes.length?S.incidentes.slice(0,30).map(function(i){
+    var tipo=(TIPO_INC.filter(function(t){return t[0]===i.tipo})[0]||[0,i.tipo])[1];
+    return "<li><span><b>"+esc(tipo)+"</b>"+(i.asistencia&&i.estado==="abierto"?' · <b style="color:var(--crit)">PIDE ASISTENCIA</b>':"")+"<br>"+esc(i.detalle)+
+      '<br><span class="note">'+esc(i.autor)+" · "+cuando(i.ts)+(i.servicioId?" · servicio "+esc(i.servicioId):"")+(i.nota?" · atendido: "+esc(i.nota):"")+"</span></span>"+
+      (i.estado==="abierto"?'<button class="btn small primary" type="button" data-atender="'+esc(i.id)+'">Marcar atendido</button>':'<span class="pill atendido">Atendido</span>')+"</li>";
+  }).join(""):"<li>No hay incidentes reportados.</li>";
+}
+function lineaAud(a){
+  var txt={VERIFIED:a.antes==="SUSPENDED"?"Cuenta reactivada":"Cliente aprobado",UNVERIFIED:"Información pedida al cliente",REJECTED:"Cliente rechazado",SUSPENDED:"Cuenta suspendida",PENDING_REVIEW:"Enviado a revisión",
+    SERVICIO_APROBADO:"Solicitud aprobada",SERVICIO_RECHAZADO:"Solicitud rechazada",INCIDENTE_ATENDIDO:"Incidente atendido",FICHA_CONSULTADA:"Ficha consultada",
+    INTEGRACION_ACTIVADA:"Integración activada",INTEGRACION_DESACTIVADA:"Integración desactivada",CONSULTA_EXTERNA:"Consulta a fuente externa"}[a.accion]||a.accion;
+  return "<li><b>"+esc(txt)+"</b>"+(a.nombre?" · "+esc(a.nombre):"")+(a.clasificacion?" · "+esc(a.clasificacion):"")+(a.alertas?" · alertas: "+esc(a.alertas):"")+
+    "<br>"+esc(a.motivo)+'<br><span class="note">'+esc(a.porNombre||a.por)+" · "+cuando(a.ts)+"</span></li>";
+}
+function suscribirAdmision(){
+  if(!S.rol)subs.push(S.fs.doc("clientes/"+S.uid).onSnapshot(function(d){S.cliente=d.exists?d.data():null;S.clienteListo=true;pintar()},function(){S.clienteListo=true;pintar()}));
+  if(S.rol!=="central")return;
+  subs.push(S.fs.collection("clientes").onSnapshot(function(sn){S.clientes=sn.docs.map(function(d){var o=d.data();o.uid=d.id;return o});pintar()},function(){}));
+  subs.push(S.fs.collection("auditoria").orderBy("ts","desc").limit(200).onSnapshot(function(sn){S.auditoria=sn.docs.map(function(d){return d.data()});pintarAdmision()},function(){}));
+  subs.push(S.fs.doc("config/integraciones").onSnapshot(function(d){S.integ=d.exists?d.data():{};pintarAdmision()},function(){}));
+  subs.push(S.fs.collection("incidentes").orderBy("ts","desc").limit(100).onSnapshot(function(sn){
+    S.incidentes=sn.docs.map(function(d){var o=d.data();o.id=d.id;return o});
+    var nuevo=incVistos&&S.incidentes.filter(function(i){return i.estado==="abierto"&&!incVistos[i.id]})[0];
+    incVistos={};S.incidentes.forEach(function(i){incVistos[i.id]=1});
+    if(nuevo)aviso((nuevo.asistencia?"PIDE ASISTENCIA: ":"Nuevo incidente: ")+nuevo.autor);
+    pintarAdmision();
+  },function(){}));
+}
+$("fRegistro").addEventListener("submit",function(e){
+  e.preventDefault();if(S.modo!=="fb"||!S.uid)return;
+  var t=Date.now(),d={nombre:$("rNombre").value.trim(),documento:$("rDoc").value.trim(),nacionalidad:$("rNac").value.trim(),tel:$("rTel").value.trim(),actualizado:t,estado:"PENDING_REVIEW"};
+  var ref=S.fs.doc("clientes/"+S.uid),p;
+  if(S.cliente)p=ref.update(d);
+  else p=ref.set(Object.assign(d,{correo:S.correo,declaracion:true,terminos:{version:TERMINOS_VERSION,ts:t},creado:t}));
+  $("bRegistro").disabled=true;
+  p.then(function(){S.yo={nombre:d.nombre,tel:d.tel};lsSet("custodia.cliente",S.yo);aviso("Datos enviados. Estamos verificando su cuenta.")},falla).then(function(){$("bRegistro").disabled=false});
+});
+$("finalidad").addEventListener("change",function(){var o=$("finalidad").value==="otro";$("lFinalidadOtro").hidden=!o;$("finalidadOtro").required=o});
+$("filtroAdm").addEventListener("change",pintarAdmision);
+document.addEventListener("change",function(e){
+  var c=e.target.closest("input[data-integ]");if(!c||S.modo!=="fb")return;
+  var b=S.fs.batch(),campos={};campos[c.dataset.integ]=c.checked;
+  campos.rev=auditar(b,{tipo:"config",objetivo:"integraciones",accion:(c.checked?"INTEGRACION_ACTIVADA":"INTEGRACION_DESACTIVADA"),nombre:c.dataset.integ,motivo:"Cambio de configuración de verificación externa"});
+  b.set(S.fs.doc("config/integraciones"),campos,{merge:true});b.commit().catch(falla);
+});
+document.addEventListener("click",function(e){
+  if(S.modo!=="fb")return;
+  var b=e.target.closest("button[data-ficha],button[data-cli],button[data-svc],button[data-incidente],button[data-atender]");if(!b)return;
+  if(b.dataset.ficha){
+    var uid=b.dataset.ficha;fichas[uid]=!fichas[uid];
+    if(fichas[uid]&&!vistos[uid]){vistos[uid]=1;var l=S.fs.batch(),c=perfilDe(uid)||{};
+      auditar(l,{tipo:"acceso",objetivo:uid,nombre:c.nombre||"",accion:"FICHA_CONSULTADA",motivo:"Consulta de la ficha del cliente"});l.commit().catch(function(){})}
+    pintarAdmision();
+  }
+  else if(b.dataset.cli)decidirCliente(b.dataset.cli,b.dataset.nuevo);
+  else if(b.dataset.svc)decidirServicio(b.dataset.svc,b.dataset.ok==="1");
+  else if(b.dataset.atender)atenderIncidente(b.dataset.atender);
+  else reportarIncidente(b.dataset.incidente);
+});
+document.querySelectorAll(".terminosTxt").forEach(function(x){x.textContent=TERMINOS_TXT});
+/* Pruebas de la lógica: abra la consola del navegador y ejecute custodiaAutoprueba(). */
+window.custodiaAutoprueba=function(){
+  var r=[],ok=function(n,v){r.push((v?"OK    ":"FALLA ")+n)},al=function(t){return evaluar({notas:t}).map(function(x){return x.codigo}).join(",")};
+  ok("pendiente se puede aprobar, pedir información o rechazar",puedePasar("PENDING_REVIEW","VERIFIED")&&puedePasar("PENDING_REVIEW","UNVERIFIED")&&puedePasar("PENDING_REVIEW","REJECTED"));
+  ok("pendiente no se puede suspender",!puedePasar("PENDING_REVIEW","SUSPENDED"));
+  ok("verificado se puede suspender o enviar a revisión",puedePasar("VERIFIED","SUSPENDED")&&puedePasar("VERIFIED","PENDING_REVIEW"));
+  ok("verificado no pasa directo a rechazado",!puedePasar("VERIFIED","REJECTED"));
+  ok("suspendido se puede reactivar o rechazar",puedePasar("SUSPENDED","VERIFIED")&&puedePasar("SUSPENDED","REJECTED"));
+  ok("rechazado solo vuelve a revisión",puedePasar("REJECTED","PENDING_REVIEW")&&!puedePasar("REJECTED","VERIFIED"));
+  ok("información pedida se puede aprobar o rechazar",puedePasar("UNVERIFIED","VERIFIED")&&puedePasar("UNVERIFIED","REJECTED"));
+  ok("ningún estado pasa a sí mismo",Object.keys(PASO_CLI).every(function(k){return !puedePasar(k,k)}));
+  ok("pedido normal no genera alertas",al("Voy con mi esposa a una cena, entrada por el garaje")==="");
+  ok("víctima de amenazas no genera alerta",al("Recibí amenazas y me siento amenazado, necesito protección")==="");
+  ok("intimidar a un tercero genera alerta",al("Quiero ir a asustar a un socio y cobrarle una deuda")==="intimidacion");
+  ok("evitar controles genera alerta",al("Necesito evitar los controles de la policía")==="evasion");
+  ok("actividad ilícita genera alerta",al("Llevamos droga en el maletero")==="ilicito");
+  ok("pedido fuera de funciones genera alerta",al("Que el chofer no haga preguntas")==="funciones");
+  ok("amenaza al personal genera alerta",al("Si el chofer habla, se atenga a las consecuencias")==="personal");
+  ok("una alerta clasifica como REQUIRES_REVIEW, nunca como prohibido",nivel(evaluar({notas:"llevamos droga"}))==="REQUIRES_REVIEW");
+  ok("sin alertas clasifica como LOW_RISK",nivel(evaluar({notas:"cena familiar"}))==="LOW_RISK");
+  ok("nombre distinto al registro avisa sin bloquear",!bloquea(evaluar({nombre:"Pedro Rojas"},{nombre:"Ana Vaca"}))&&evaluar({nombre:"Pedro Rojas"},{nombre:"Ana Vaca"}).length===1);
+  ok("nombre parcial igual al registro no avisa",evaluar({nombre:"Ana"},{nombre:"Ana María Vaca"}).length===0);
+  ok("nacionalidad, domicilio o profesión no generan alerta",al("Soy extranjero, comerciante, vivo en el Plan 3000")==="");
+  return r;
+};
 
 /* ---------- piezas de pantalla ---------- */
 function reloj(s){
@@ -565,7 +911,7 @@ function tic(){
   });
 }
 function pasos(s){
-  if(s.estado==="cancelado"||s.estado==="solicitado")return "";
+  if(!(ORDEN[s.estado]>0))return "";
   var n=ORDEN[s.estado];
   return '<ol class="steps">'+PASOS.map(function(p){var i=ORDEN[p[0]];
     return '<li class="'+(i<=n?"done":"")+(i===n?" now":"")+'">'+p[1]+"</li>"}).join("")+"</ol>";
@@ -588,9 +934,12 @@ function tarjeta(s,rol){
   }
   h+=reloj(s)+pasos(s);
   if(rol==="cliente"&&s.estado==="esperando")h+='<p class="note">Su chofer está afuera. Salga cuando quiera: él lo espera.</p>';
+  if(rol==="cliente"&&s.estado==="revision")h+='<p class="note">Su solicitud requiere una revisión adicional. Le avisaremos aquí.</p>';
+  if(rol==="cliente"&&s.estado==="rechazado")h+='<p class="note">Por el momento no podemos aceptar su solicitud de servicio.</p>';
   h+='<div class="total"><span>Total</span><b>'+esc(dinero(s.precio,s.moneda))+"</b></div>";
   var b="";
-  if(rol==="cliente"&&(s.estado==="solicitado"||s.estado==="asignado"))b+=btn(s.id,"cancelado","Cancelar pedido","danger");
+  if(rol==="cliente"&&(s.estado==="solicitado"||s.estado==="asignado"||s.estado==="revision"))b+=btn(s.id,"cancelado","Cancelar pedido","danger");
+  if(rol==="chofer"&&S.modo==="fb"&&esMio(s))b+='<button class="btn danger" type="button" data-incidente="'+esc(s.id)+'">Reportar incidente</button>';
   if(rol==="chofer"){
     if(s.estado==="solicitado")b+=btn(s.id,"asignado","Aceptar servicio","primary");
     var ir=function(pos,txt,t){return '<a class="btn" target="_blank" rel="noopener" href="'+esc(irUrl(pos,txt))+'">'+t+"</a>"};
@@ -616,7 +965,7 @@ function pintar(){
   /* chofer */
   var mio=todos.filter(esMio);
   $("miServicio").innerHTML=mio.length?mio.map(function(s){return tarjeta(s,"chofer")}).join(""):vacio("No tiene un servicio en curso.");
-  var disp=todos.filter(function(s){return s.estado==="solicitado"});
+  var disp=todos.filter(function(s){return s.estado==="solicitado"&&!enRevision(s)});
   $("disponibles").innerHTML=disp.length?disp.map(function(s){return tarjeta(s,"chofer")}).join(""):vacio("No hay solicitudes esperando chofer.");
   /* central */
   var c=function(f){return S.servicios.filter(f).length};
@@ -624,9 +973,13 @@ function pintar(){
           [c(function(s){return s.estado==="finalizado"}),"Finalizados"],[c(function(s){return s.armado&&s.estado!=="cancelado"}),"Con chofer armado"]];
   $("stats").innerHTML=st.map(function(x){return '<div class="stat"><b>'+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("");
   $("tabla").innerHTML=todos.length?todos.map(function(s){
-    var fin=s.estado==="finalizado"||s.estado==="cancelado";
-    return "<tr><td><span class='pill "+esc(s.estado)+"'>"+esc(EST[s.estado]||s.estado)+"</span></td><td class='num'>"+fechaTxt(s)+"</td><td>"+esc(s.nombre)+"<br><span class='note'>"+esc(s.tel)+"</span></td><td>"+esc(s.origen)+" → "+esc(s.destino)+"</td><td>"+Number(s.horas)+" h · "+esc(VEH[s.veh]||s.veh)+(s.armado?" · armado":"")+"</td><td>"+(s.chofer?esc(s.chofer)+"<br><span class='note'>"+esc(s.placa)+"</span>":"—")+"</td><td class='num'>"+esc(dinero(s.precio,s.moneda))+"</td><td>"+(fin?"":btn(s.id,"cancelado","Cancelar","danger small"))+"</td></tr>";
+    var fin=s.estado==="finalizado"||s.estado==="cancelado"||s.estado==="rechazado";
+    var rev=S.rol==="central"&&enRevision(s),al=rev?evaluar(s,perfilDe(s.uid)):[];
+    return "<tr><td><span class='pill "+esc(rev?"revision":s.estado)+"'>"+esc(rev?EST.revision:EST[s.estado]||s.estado)+"</span>"+
+      al.map(function(x){return "<div class='alerta'>"+esc(x.texto)+"</div>"}).join("")+
+      (rev?"<div class='btns'><button class='btn small primary' type='button' data-svc='"+esc(s.id)+"' data-ok='1'>Aprobar</button><button class='btn small danger' type='button' data-svc='"+esc(s.id)+"' data-ok='0'>Rechazar</button></div>":"")+"</td><td class='num'>"+fechaTxt(s)+"</td><td>"+esc(s.nombre)+"<br><span class='note'>"+esc(s.tel)+"</span></td><td>"+esc(s.origen)+" → "+esc(s.destino)+"</td><td>"+Number(s.horas)+" h · "+esc(VEH[s.veh]||s.veh)+(s.armado?" · armado":"")+(s.finalidad?"<br><span class='note'>"+esc(FINALIDAD[s.finalidad]||s.finalidad)+(s.finalidadOtro?": "+esc(s.finalidadOtro):"")+"</span>":"")+"</td><td>"+(s.chofer?esc(s.chofer)+"<br><span class='note'>"+esc(s.placa)+"</span>":"—")+"</td><td class='num'>"+esc(dinero(s.precio,s.moneda))+"</td><td>"+(fin?"":btn(s.id,"cancelado","Cancelar","danger small"))+"</td></tr>";
   }).join(""):'<tr><td colspan="8">'+vacio("Todavía no hay servicios.")+"</td></tr>";
+  pintarCuenta();pintarAdmision();
   total();tic();ponerMapas();vigilarGps();
 }
 function pintarTarifas(){
@@ -644,14 +997,18 @@ $("fPedido").addEventListener("input",total);
 $("fPedido").addEventListener("submit",function(e){
   e.preventDefault();
   if(S.modo==="conectando"){aviso("Todavía estamos conectando. Intente en unos segundos.");return}
-  var p=pedidoForm();
-  var d={estado:"solicitado",creado:Date.now(),horas:p.horas,veh:p.veh,armado:p.armado,
+  if(!admitido()){aviso("Primero necesitamos verificar su cuenta.");return}
+  var p=pedidoForm(),otro=$("finalidad").value==="otro"?$("finalidadOtro").value.trim():"";
+  var d={finalidad:$("finalidad").value,finalidadOtro:otro,terminos:{version:TERMINOS_VERSION,ts:Date.now()},
+    estado:"solicitado",creado:Date.now(),horas:p.horas,veh:p.veh,armado:p.armado,
     origen:$("origen").value.trim(),destino:$("destino").value.trim(),fecha:$("fecha").value,hora:$("hora").value,
     nombre:$("nombre").value.trim(),tel:$("tel").value.trim(),notas:$("notas").value.trim(),
     precio:precio(p),moneda:S.tarifas.moneda,chofer:"",placa:"",origenPos:puntos.origen,destinoPos:puntos.destino};
   S.yo={nombre:d.nombre,tel:d.tel};lsSet("custodia.cliente",S.yo);
+  if(S.modo==="fb"&&bloquea(evaluar(d)))d.estado="revision";
   $("bPedir").disabled=true;
-  crear(d).then(function(){aviso("Pedido enviado. Estamos buscando su chofer.");$("origen").value="";$("destino").value="";$("notas").value="";limpiarPuntos();pintar()})
+  crear(d).then(function(){aviso(d.estado==="revision"?"Pedido recibido. Su solicitud requiere una revisión adicional.":"Pedido enviado. Estamos buscando su chofer.");
+    $("origen").value="";$("destino").value="";$("notas").value="";$("finalidadOtro").value="";$("declaro").checked=false;limpiarPuntos();pintar()})
     .catch(function(){aviso("No se pudo enviar el pedido. Revise su conexión o sus permisos.")})
     .then(function(){$("bPedir").disabled=false});
 });
