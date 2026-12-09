@@ -3,34 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Custodia Choferes Ejecutivos</title>
+<title>Custodia · Protección personal</title>
 <meta name="claude:search" content="App de choferes ejecutivos de seguridad por paquetes de 4 u 8 horas. El cliente pide un vehículo blindado con chofer, armado si lo requiere; el chofer acepta, recoge, traslada y espera afuera; la central ve todos los servicios y edita tarifas. Prototipo en español con tres vistas: Cliente, Chofer y Central, parecido a una app de transporte privado con protección.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Layout: una columna tipo app de teléfono (560px) para Cliente y Chofer; Central se abre a tabla ancha. */
 :root{
-  --bg:#eef0ee; --surface:#fbfcfb; --ink:#161b22; --muted:#5b6570; --line:#d3d8d6;
-  --accent:#8a5d17; --accent-ink:#ffffff; --accent-soft:#f1e6d2;
-  --ok:#1f7a4d; --warn:#a85a14; --crit:#b3261e; --info:#2b5f8f;
+  color-scheme:dark;
+  --bg:#09090a; --surface:#131315; --ink:#f2f2ef; --muted:#97979c; --line:#2a2a2e;
+  --accent:#ecece8; --accent-ink:#09090a; --accent-soft:#1f1f22;
+  --ok:#86c9a4; --warn:#d6b06c; --crit:#e5857d; --info:#a3bbd6;
   --display:"Archivo","Arial Narrow",Arial,sans-serif;
   --body:"IBM Plex Sans","Segoe UI",Roboto,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    color-scheme:dark;
-    --bg:#11151a; --surface:#1a2027; --ink:#e8ebee; --muted:#98a3ad; --line:#2d3640;
-    --accent:#d6a650; --accent-ink:#17120a; --accent-soft:#2e2718;
-    --ok:#5fc592; --warn:#e7a35c; --crit:#f0827a; --info:#7fb4e0;
-  }
-}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#11151a; --surface:#1a2027; --ink:#e8ebee; --muted:#98a3ad; --line:#2d3640;
-  --accent:#d6a650; --accent-ink:#17120a; --accent-soft:#2e2718;
-  --ok:#5fc592; --warn:#e7a35c; --crit:#f0827a; --info:#7fb4e0;
-}
+/* Un solo tema: negro y grises neutros, acento blanco hueso. Los colores solo marcan estado. */
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-font-smoothing:antialiased}
@@ -126,6 +114,15 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
 .tarifas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 [hidden]{display:none!important}
 .campo{display:flex;flex-direction:column;gap:8px}
+.card,.stat{border-radius:6px}
+.btn,input,select,textarea,.seg label,.check{border-radius:4px}
+.btn.primary{text-transform:uppercase;letter-spacing:.12em;font-size:.82rem;padding:15px 16px}
+.btn.primary.small{padding:8px 12px;font-size:.72rem}
+h2{letter-spacing:.04em}
+.brand{letter-spacing:.32em}
+.tag{background:transparent;border:1px solid var(--line);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.68rem}
+.leaflet-tile-pane{filter:grayscale(1) invert(1) contrast(.85) brightness(.85)}
+.leaflet-container{background:#111!important}
 .svc[data-e="revision"]{border-left-color:var(--warn)} .svc[data-e="rechazado"]{border-left-color:var(--muted)}
 .pill.revision,.pill.PENDING_REVIEW,.pill.UNVERIFIED,.pill.abierto{color:var(--warn)}
 .pill.rechazado,.pill.atendido{color:var(--muted)}
@@ -163,7 +160,7 @@ a.btn.primary{color:var(--accent-ink)}
 <header class="top">
   <div class="top-in">
     <div class="brand-row">
-      <div class="brand">Custodia<small>Choferes ejecutivos de seguridad</small></div>
+      <div class="brand">Custodia<small>Protección personal a pedido · Bolivia</small></div>
       <div class="lado">
         <div class="conn" id="conn" role="status"><i></i><span id="connTxt">Conectando…</span></div>
         <div class="quien" id="quien" hidden><span id="quienTxt"></span><button class="btn small" id="bSalir" type="button">Salir</button></div>
@@ -208,8 +205,8 @@ a.btn.primary{color:var(--accent-ink)}
       </form>
     </div>
     <div class="card" id="cardPedido">
-      <h2>Pedir un chofer de seguridad</h2>
-      <p class="lead">Lo recogemos, lo llevamos y lo esperamos afuera hasta que termine. Usted está protegido durante todo el paquete.</p>
+      <h2>Reservar protección</h2>
+      <p class="lead">Un conductor de seguridad en vehículo blindado lo recoge, lo lleva y lo espera. Si lo desea, un protector lo acompaña en todo momento.</p>
       <form id="fPedido" autocomplete="on">
         <fieldset>
           <legend>Paquete</legend>
@@ -226,7 +223,13 @@ a.btn.primary{color:var(--accent-ink)}
             <label><input type="radio" name="veh" id="vVan" value="van">Van ejecutiva<small>hasta 6 pasajeros</small></label>
           </div>
         </fieldset>
-        <label class="check" for="armado"><input type="checkbox" id="armado"><span>Chofer armado<small>Solo si usted lo requiere. Personal habilitado para portar arma.</small></span></label>
+        <label class="check" for="escolta"><input type="checkbox" id="escolta"><span>Protector acompañante<small>Un profesional de seguridad, además del conductor, que va con usted y lo acompaña al bajar.</small></span></label>
+        <label class="check" for="armado"><input type="checkbox" id="armado"><span>Personal armado<small>Solo si usted lo requiere y la norma lo permite. Personal habilitado para portar arma.</small></span></label>
+        <label for="vestimenta">Presentación del personal<select id="vestimenta">
+          <option value="formal">Traje formal</option>
+          <option value="discreto">Casual discreto</option>
+          <option value="tactico">Uniforme táctico</option>
+        </select></label>
         <div class="campo">
           <label for="origen">Dónde lo recogemos<input id="origen" required maxlength="140" placeholder="Dirección o referencia"></label>
           <div class="btns geo">
@@ -352,8 +355,10 @@ a.btn.primary{color:var(--accent-ink)}
           <label for="t_sedan8">Sedán 8 h<input type="number" min="0" step="1" id="t_sedan8" required></label>
           <label for="t_suv8">SUV 8 h<input type="number" min="0" step="1" id="t_suv8" required></label>
           <label for="t_van8">Van 8 h<input type="number" min="0" step="1" id="t_van8" required></label>
-          <label for="t_armado4">Chofer armado 4 h<input type="number" min="0" step="1" id="t_armado4" required></label>
-          <label for="t_armado8">Chofer armado 8 h<input type="number" min="0" step="1" id="t_armado8" required></label>
+          <label for="t_escolta4">Protector 4 h<input type="number" min="0" step="1" id="t_escolta4" required></label>
+          <label for="t_escolta8">Protector 8 h<input type="number" min="0" step="1" id="t_escolta8" required></label>
+          <label for="t_armado4">Personal armado 4 h<input type="number" min="0" step="1" id="t_armado4" required></label>
+          <label for="t_armado8">Personal armado 8 h<input type="number" min="0" step="1" id="t_armado8" required></label>
           <label for="t_moneda">Moneda<input id="t_moneda" maxlength="5" required></label>
         </div>
         <button class="btn primary" type="submit">Guardar tarifas</button>
@@ -399,7 +404,9 @@ var MEM={};
 function lsGet(k,d){try{var v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return k in MEM?JSON.parse(MEM[k]):d}
 function lsSet(k,v){MEM[k]=JSON.stringify(v);try{localStorage.setItem(k,MEM[k])}catch(e){}}
 
-var TARIFAS_EJEMPLO={sedan4:180,sedan8:320,suv4:240,suv8:420,van4:280,van8:480,armado4:60,armado8:100,moneda:"USD"};
+var TARIFAS_EJEMPLO={sedan4:1250,sedan8:2200,suv4:1650,suv8:2900,van4:1950,van8:3300,escolta4:700,escolta8:1200,armado4:400,armado8:700,moneda:"Bs"};
+var VEST={formal:"Traje formal",discreto:"Casual discreto",tactico:"Uniforme táctico"};
+var CENTRO=[-17.7833,-63.1821]; /* Santa Cruz de la Sierra */
 var VEH={sedan:"Sedán ejecutivo",suv:"SUV de alta gama",van:"Van ejecutiva"};
 var EST={solicitado:"Buscando chofer",asignado:"Chofer asignado",en_camino:"Chofer en camino",a_bordo:"Cliente a bordo",esperando:"Esperando afuera",finalizado:"Finalizado",cancelado:"Cancelado",revision:"En revisión",rechazado:"No aceptado"};
 var PASOS=[["asignado","Chofer asignado"],["en_camino","En camino"],["a_bordo","A bordo"],["esperando","Lo espera afuera"],["finalizado","Finalizado"]];
@@ -419,7 +426,7 @@ function aviso(t){var m=$("msg");m.textContent=t;m.classList.add("on");clearTime
 function conn(clase,txt){$("conn").className="conn "+clase;$("connTxt").textContent=txt}
 
 /* ---------- datos ---------- */
-function precio(s,t){t=t||S.tarifas;return (Number(t[s.veh+s.horas])||0)+(s.armado?(Number(t["armado"+s.horas])||0):0)}
+function precio(s,t){t=t||S.tarifas;return (Number(t[s.veh+s.horas])||0)+(s.armado?(Number(t["armado"+s.horas])||0):0)+(s.escolta?(Number(t["escolta"+s.horas])||0):0)}
 function dinero(n,m){return (m||S.tarifas.moneda||"")+" "+Number(n||0).toLocaleString("es")}
 function nuevoId(){return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 
@@ -517,7 +524,7 @@ function ponerMapas(){
     if(!m.map.getBounds().pad(-0.2).contains(ll))m.map.panTo(ll);
   });
   if(!$("v-central").classList.contains("on"))return;
-  if(!central){central={map:L.map($("mapaCentral")),marcas:{},encuadrado:false};capa(central.map);central.map.setView([-25.2867,-57.647],12)}
+  if(!central){central={map:L.map($("mapaCentral")),marcas:{},encuadrado:false};capa(central.map);central.map.setView(CENTRO,12)}
   central.map.invalidateSize();
   var vivos={},pts=[];
   S.servicios.forEach(function(s){
@@ -541,7 +548,7 @@ function abrirPicker(c){
   var el=$("pk_"+c);el.hidden=false;
   var p=pick[c];
   if(!p){
-    p=pick[c]={map:L.map(el),marca:null};capa(p.map);p.map.setView([-25.2867,-57.647],12);
+    p=pick[c]={map:L.map(el),marca:null};capa(p.map);p.map.setView(CENTRO,12);
     p.map.on("click",function(e){fijar(c,e.latlng,true)});
     if(!puntos[c]&&GPS_OK)navigator.geolocation.getCurrentPosition(function(g){if(!puntos[c])p.map.setView([g.coords.latitude,g.coords.longitude],15)},function(){},{timeout:8000});
   }
@@ -585,7 +592,7 @@ document.addEventListener("click",function(e){
   }
   var p=abrirPicker(c),q=$(c).value.trim();
   if(!p||!q||$(c).dataset.auto||puntos[c])return;
-  fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=es&limit=1&q="+encodeURIComponent(q))
+  fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=es&limit=1&countrycodes=bo&q="+encodeURIComponent(q))
     .then(function(r){return r.json()}).then(function(j){
       if(j&&j[0])fijar(c,{lat:j[0].lat,lng:j[0].lon},false);
       else notaPunto(c,"No encontramos esa dirección. Toque el mapa para marcar el punto exacto.");
@@ -920,7 +927,7 @@ function fechaTxt(s){var f=String(s.fecha||"").split("-");return (f.length===3?f
 function tarjeta(s,rol){
   var h='<article class="card svc" data-e="'+esc(s.estado)+'">'+
     '<div class="svc-head"><h3>'+fechaTxt(s)+" · "+Number(s.horas)+' horas</h3><span class="pill '+esc(s.estado)+'">'+esc(EST[s.estado]||s.estado)+"</span></div>"+
-    '<div class="tags"><span class="tag">'+esc(VEH[s.veh]||s.veh)+' blindado</span>'+(s.armado?'<span class="tag">Chofer armado</span>':"")+(s.ejemplo?'<span class="tag">Ejemplo</span>':"")+"</div>"+
+    '<div class="tags"><span class="tag">'+esc(VEH[s.veh]||s.veh)+' blindado</span>'+(s.escolta?'<span class="tag">Protector</span>':"")+(s.armado?'<span class="tag">Armado</span>':"")+(s.vestimenta?'<span class="tag">'+esc(VEST[s.vestimenta]||s.vestimenta)+"</span>":"")+(s.ejemplo?'<span class="tag">Ejemplo</span>':"")+"</div>"+
     '<dl class="route"><dt>Recoger</dt><dd>'+esc(s.origen)+"</dd><dt>Llevar a</dt><dd>"+esc(s.destino)+"</dd>";
   if(rol==="chofer")h+="<dt>Cliente</dt><dd>"+esc(s.nombre)+" · "+esc(s.tel)+"</dd>";
   if(rol==="cliente"&&s.chofer)h+="<dt>Chofer</dt><dd>"+esc(s.chofer)+(s.placa?" · placa "+esc(s.placa):"")+"</dd>";
@@ -970,14 +977,14 @@ function pintar(){
   /* central */
   var c=function(f){return S.servicios.filter(f).length};
   var st=[[c(function(s){return s.estado==="solicitado"}),"Esperando chofer"],[c(function(s){return ACTIVOS.indexOf(s.estado)>=0}),"En curso"],
-          [c(function(s){return s.estado==="finalizado"}),"Finalizados"],[c(function(s){return s.armado&&s.estado!=="cancelado"}),"Con chofer armado"]];
+          [c(function(s){return s.estado==="finalizado"}),"Finalizados"],[c(function(s){return s.armado&&s.estado!=="cancelado"}),"Con personal armado"]];
   $("stats").innerHTML=st.map(function(x){return '<div class="stat"><b>'+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("");
   $("tabla").innerHTML=todos.length?todos.map(function(s){
     var fin=s.estado==="finalizado"||s.estado==="cancelado"||s.estado==="rechazado";
     var rev=S.rol==="central"&&enRevision(s),al=rev?evaluar(s,perfilDe(s.uid)):[];
     return "<tr><td><span class='pill "+esc(rev?"revision":s.estado)+"'>"+esc(rev?EST.revision:EST[s.estado]||s.estado)+"</span>"+
       al.map(function(x){return "<div class='alerta'>"+esc(x.texto)+"</div>"}).join("")+
-      (rev?"<div class='btns'><button class='btn small primary' type='button' data-svc='"+esc(s.id)+"' data-ok='1'>Aprobar</button><button class='btn small danger' type='button' data-svc='"+esc(s.id)+"' data-ok='0'>Rechazar</button></div>":"")+"</td><td class='num'>"+fechaTxt(s)+"</td><td>"+esc(s.nombre)+"<br><span class='note'>"+esc(s.tel)+"</span></td><td>"+esc(s.origen)+" → "+esc(s.destino)+"</td><td>"+Number(s.horas)+" h · "+esc(VEH[s.veh]||s.veh)+(s.armado?" · armado":"")+(s.finalidad?"<br><span class='note'>"+esc(FINALIDAD[s.finalidad]||s.finalidad)+(s.finalidadOtro?": "+esc(s.finalidadOtro):"")+"</span>":"")+"</td><td>"+(s.chofer?esc(s.chofer)+"<br><span class='note'>"+esc(s.placa)+"</span>":"—")+"</td><td class='num'>"+esc(dinero(s.precio,s.moneda))+"</td><td>"+(fin?"":btn(s.id,"cancelado","Cancelar","danger small"))+"</td></tr>";
+      (rev?"<div class='btns'><button class='btn small primary' type='button' data-svc='"+esc(s.id)+"' data-ok='1'>Aprobar</button><button class='btn small danger' type='button' data-svc='"+esc(s.id)+"' data-ok='0'>Rechazar</button></div>":"")+"</td><td class='num'>"+fechaTxt(s)+"</td><td>"+esc(s.nombre)+"<br><span class='note'>"+esc(s.tel)+"</span></td><td>"+esc(s.origen)+" → "+esc(s.destino)+"</td><td>"+Number(s.horas)+" h · "+esc(VEH[s.veh]||s.veh)+(s.escolta?" · protector":"")+(s.armado?" · armado":"")+(s.vestimenta?" · "+esc(VEST[s.vestimenta]||s.vestimenta):"")+(s.finalidad?"<br><span class='note'>"+esc(FINALIDAD[s.finalidad]||s.finalidad)+(s.finalidadOtro?": "+esc(s.finalidadOtro):"")+"</span>":"")+"</td><td>"+(s.chofer?esc(s.chofer)+"<br><span class='note'>"+esc(s.placa)+"</span>":"—")+"</td><td class='num'>"+esc(dinero(s.precio,s.moneda))+"</td><td>"+(fin?"":btn(s.id,"cancelado","Cancelar","danger small"))+"</td></tr>";
   }).join(""):'<tr><td colspan="8">'+vacio("Todavía no hay servicios.")+"</td></tr>";
   pintarCuenta();pintarAdmision();
   total();tic();ponerMapas();vigilarGps();
@@ -988,7 +995,7 @@ function pintarTarifas(){
   $("tarifaNota").textContent=S.tarifasPropias?"Según tarifa vigente":"Tarifas de ejemplo";
 }
 function pedidoForm(){
-  return {horas:Number(document.querySelector('input[name="horas"]:checked').value),veh:document.querySelector('input[name="veh"]:checked').value,armado:$("armado").checked};
+  return {horas:Number(document.querySelector('input[name="horas"]:checked').value),veh:document.querySelector('input[name="veh"]:checked').value,armado:$("armado").checked,escolta:$("escolta").checked};
 }
 function total(){$("total").textContent=dinero(precio(pedidoForm()))}
 
@@ -1000,7 +1007,7 @@ $("fPedido").addEventListener("submit",function(e){
   if(!admitido()){aviso("Primero necesitamos verificar su cuenta.");return}
   var p=pedidoForm(),otro=$("finalidad").value==="otro"?$("finalidadOtro").value.trim():"";
   var d={finalidad:$("finalidad").value,finalidadOtro:otro,terminos:{version:TERMINOS_VERSION,ts:Date.now()},
-    estado:"solicitado",creado:Date.now(),horas:p.horas,veh:p.veh,armado:p.armado,
+    estado:"solicitado",creado:Date.now(),horas:p.horas,veh:p.veh,armado:p.armado,escolta:p.escolta,vestimenta:$("vestimenta").value,
     origen:$("origen").value.trim(),destino:$("destino").value.trim(),fecha:$("fecha").value,hora:$("hora").value,
     nombre:$("nombre").value.trim(),tel:$("tel").value.trim(),notas:$("notas").value.trim(),
     precio:precio(p),moneda:S.tarifas.moneda,chofer:"",placa:"",origenPos:puntos.origen,destinoPos:puntos.destino};
