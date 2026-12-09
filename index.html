@@ -115,6 +115,10 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
 [hidden]{display:none!important}
 .campo{display:flex;flex-direction:column;gap:8px}
 .card,.stat{border-radius:6px}
+.px{font:500 .78rem var(--mono);color:var(--ink)!important;white-space:nowrap}
+.check b.px{float:right;margin-left:10px}
+.desglose{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:.9rem}
+.desglose dt{color:var(--muted)} .desglose dd{margin:0;font-family:var(--mono);text-align:right}
 .btn,input,select,textarea,.seg label,.check{border-radius:4px}
 .btn.primary{text-transform:uppercase;letter-spacing:.12em;font-size:.82rem;padding:15px 16px}
 .btn.primary.small{padding:8px 12px;font-size:.72rem}
@@ -218,17 +222,21 @@ a.btn.primary{color:var(--accent-ink)}
         <fieldset>
           <legend>Vehículo blindado</legend>
           <div class="seg three">
-            <label><input type="radio" name="veh" id="vSedan" value="sedan">Sedán ejecutivo<small>hasta 3 pasajeros</small></label>
-            <label><input type="radio" name="veh" id="vSuv" value="suv" checked>SUV de alta gama<small>hasta 4 pasajeros</small></label>
-            <label><input type="radio" name="veh" id="vVan" value="van">Van ejecutiva<small>hasta 6 pasajeros</small></label>
+            <label><input type="radio" name="veh" id="vSedan" value="sedan">Sedán ejecutivo<small>hasta 3 pasajeros</small><small class="px" data-px="sedan"></small></label>
+            <label><input type="radio" name="veh" id="vSuv" value="suv" checked>SUV de alta gama<small>hasta 4 pasajeros</small><small class="px" data-px="suv"></small></label>
+            <label><input type="radio" name="veh" id="vVan" value="van">Van ejecutiva<small>hasta 6 pasajeros</small><small class="px" data-px="van"></small></label>
           </div>
         </fieldset>
-        <label class="check" for="escolta"><input type="checkbox" id="escolta"><span>Protector acompañante<small>Un profesional de seguridad, además del conductor, que va con usted y lo acompaña al bajar.</small></span></label>
-        <label class="check" for="armado"><input type="checkbox" id="armado"><span>Personal armado<small>Solo si usted lo requiere y la norma lo permite. Personal habilitado para portar arma.</small></span></label>
-        <label for="vestimenta">Presentación del personal<select id="vestimenta">
-          <option value="formal">Traje formal</option>
-          <option value="discreto">Casual discreto</option>
-          <option value="tactico">Uniforme táctico</option>
+        <fieldset>
+          <legend>Extras (opcionales)</legend>
+          <p class="note">El paquete ya incluye el vehículo blindado y un conductor de seguridad durante todas las horas, con espera en el lugar. Lo que marque aquí se suma al total.</p>
+          <label class="check" for="escolta"><input type="checkbox" id="escolta"><span>Protector acompañante <b class="px" data-px="escolta"></b><small>Una segunda persona, además del conductor. Viaja con usted, baja con usted y permanece a su lado durante el evento. Sin este extra, el conductor lo espera en el vehículo.</small></span></label>
+          <label class="check" for="armado"><input type="checkbox" id="armado"><span>Personal armado <b class="px" data-px="armado"></b><small>El personal asignado porta arma, con la habilitación correspondiente. Solo si usted lo requiere y la norma lo permite. Sin este extra, el servicio es sin armas.</small></span></label>
+        </fieldset>
+        <label for="vestimenta">Presentación del personal (sin costo)<select id="vestimenta">
+          <option value="formal">Traje formal — eventos, reuniones, cenas</option>
+          <option value="discreto">Casual discreto — pasa desapercibido</option>
+          <option value="tactico">Uniforme táctico — presencia visible y disuasiva</option>
         </select></label>
         <div class="campo">
           <label for="origen">Dónde lo recogemos<input id="origen" required maxlength="140" placeholder="Dirección o referencia"></label>
@@ -276,6 +284,7 @@ a.btn.primary{color:var(--accent-ink)}
             <li>Sus datos se tratan como confidenciales y solo los ve el personal autorizado.</li>
           </ul>
         </details>
+        <dl class="desglose" id="desglose"></dl>
         <div class="total"><span>Total del paquete<br><span class="note" id="tarifaNota">Tarifas de ejemplo</span></span><b id="total">—</b></div>
         <button class="btn primary" type="submit" id="bPedir">Pedir chofer</button>
       </form>
@@ -997,7 +1006,15 @@ function pintarTarifas(){
 function pedidoForm(){
   return {horas:Number(document.querySelector('input[name="horas"]:checked').value),veh:document.querySelector('input[name="veh"]:checked').value,armado:$("armado").checked,escolta:$("escolta").checked};
 }
-function total(){$("total").textContent=dinero(precio(pedidoForm()))}
+function total(){
+  var p=pedidoForm(),t=S.tarifas,n=function(k){return Number(t[k+p.horas])||0};
+  document.querySelectorAll(".px").forEach(function(x){var k=x.dataset.px;x.textContent=(VEH[k]?"":"+ ")+dinero(n(k))});
+  var f=[[VEH[p.veh]+" blindado con conductor · "+p.horas+" h",n(p.veh)]];
+  if(p.escolta)f.push(["Protector acompañante · "+p.horas+" h",n("escolta")]);
+  if(p.armado)f.push(["Personal armado · "+p.horas+" h",n("armado")]);
+  $("desglose").innerHTML=f.map(function(x){return "<dt>"+esc(x[0])+"</dt><dd>"+esc(dinero(x[1]))+"</dd>"}).join("");
+  $("total").textContent=dinero(precio(p));
+}
 
 /* ---------- acciones ---------- */
 $("fPedido").addEventListener("input",total);
