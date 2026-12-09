@@ -125,6 +125,9 @@ th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tarifas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 [hidden]{display:none!important}
+.campo{display:flex;flex-direction:column;gap:8px}
+a.btn{text-decoration:none;text-align:center;color:var(--ink)}
+a.btn.primary{color:var(--accent-ink)}
 .mapa{height:230px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);position:relative;z-index:0}
 .mapa.grande{height:380px}
 .pin{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);border:3px solid var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.45);display:grid;place-items:center;font:600 .8rem var(--body)}
@@ -192,8 +195,23 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
           </div>
         </fieldset>
         <label class="check" for="armado"><input type="checkbox" id="armado"><span>Chofer armado<small>Solo si usted lo requiere. Personal habilitado para portar arma.</small></span></label>
-        <label for="origen">Dónde lo recogemos<input id="origen" required maxlength="140" placeholder="Dirección o referencia"></label>
-        <label for="destino">A dónde va<input id="destino" required maxlength="140" placeholder="Dirección del evento o destino"></label>
+        <div class="campo">
+          <label for="origen">Dónde lo recogemos<input id="origen" required maxlength="140" placeholder="Dirección o referencia"></label>
+          <div class="btns geo">
+            <button class="btn small" type="button" data-geo="origen" data-modo="yo">Usar mi ubicación</button>
+            <button class="btn small" type="button" data-geo="origen" data-modo="mapa">Buscar en el mapa</button>
+          </div>
+          <div class="mapa" id="pk_origen" hidden></div>
+          <p class="note" id="pn_origen" hidden></p>
+        </div>
+        <div class="campo">
+          <label for="destino">A dónde va<input id="destino" required maxlength="140" placeholder="Dirección del evento o destino"></label>
+          <div class="btns geo">
+            <button class="btn small" type="button" data-geo="destino" data-modo="mapa">Buscar en el mapa</button>
+          </div>
+          <div class="mapa" id="pk_destino" hidden></div>
+          <p class="note" id="pn_destino" hidden></p>
+        </div>
         <div class="row2">
           <label for="fecha">Fecha<input type="date" id="fecha" required></label>
           <label for="hora">Hora de recogida<input type="time" id="hora" required></label>
@@ -425,6 +443,65 @@ function ponerMapas(){
   $("mapaNota").textContent=pts.length?pts.length+" chofer(es) compartiendo ubicación.":"Ningún chofer en servicio está compartiendo su ubicación ahora.";
 }
 
+/* ---------- punto GPS de recogida y destino (formulario del cliente) ---------- */
+var puntos={origen:null,destino:null},pick={};
+function notaPunto(c,t){var n=$("pn_"+c);n.hidden=!t;n.textContent=t||""}
+function abrirPicker(c){
+  if(!MAPA_OK){aviso("El mapa todavía no cargó. Intente en unos segundos.");return null}
+  var el=$("pk_"+c);el.hidden=false;
+  var p=pick[c];
+  if(!p){
+    p=pick[c]={map:L.map(el),marca:null};capa(p.map);p.map.setView([-25.2867,-57.647],12);
+    p.map.on("click",function(e){fijar(c,e.latlng,true)});
+    if(!puntos[c]&&GPS_OK)navigator.geolocation.getCurrentPosition(function(g){if(!puntos[c])p.map.setView([g.coords.latitude,g.coords.longitude],15)},function(){},{timeout:8000});
+  }
+  p.map.invalidateSize();
+  if(!puntos[c])notaPunto(c,"Toque el mapa para marcar el punto exacto.");
+  return p;
+}
+function fijar(c,ll,escribir){
+  puntos[c]={lat:+Number(ll.lat).toFixed(6),lng:+Number(ll.lng).toFixed(6)};
+  var p=abrirPicker(c);if(!p)return;
+  var x=[puntos[c].lat,puntos[c].lng];
+  if(!p.marca)p.marca=L.marker(x,{icon:pin(c==="origen"?"A":"B")}).addTo(p.map);else p.marca.setLatLng(x);
+  p.map.setView(x,Math.max(p.map.getZoom(),16));
+  notaPunto(c,"Punto GPS marcado. Toque el mapa si quiere moverlo.");
+  if(!escribir)return;
+  var inp=$(c);
+  if(inp.value.trim()&&!inp.dataset.auto)return;
+  fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=es&zoom=18&lat="+x[0]+"&lon="+x[1])
+    .then(function(r){return r.json()}).then(function(j){
+      if(j&&j.display_name&&(!inp.value.trim()||inp.dataset.auto)){inp.value=String(j.display_name).split(",").slice(0,3).join(",").slice(0,140);inp.dataset.auto="1"}
+    }).catch(function(){if(!inp.value.trim()){inp.value="Punto marcado en el mapa";inp.dataset.auto="1"}});
+}
+function limpiarPuntos(){
+  ["origen","destino"].forEach(function(c){
+    puntos[c]=null;$("pk_"+c).hidden=true;notaPunto(c,"");delete $(c).dataset.auto;
+    if(pick[c]&&pick[c].marca){pick[c].map.removeLayer(pick[c].marca);pick[c].marca=null}
+  });
+}
+function irUrl(pos,txt){return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(pos&&pos.lat!=null?pos.lat+","+pos.lng:String(txt||""))}
+["origen","destino"].forEach(function(c){$(c).addEventListener("input",function(){delete $(c).dataset.auto})});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-geo]");if(!b)return;
+  var c=b.dataset.geo;
+  if(b.dataset.modo==="yo"){
+    if(!GPS_OK){aviso("Este dispositivo no permite usar la ubicación.");return}
+    b.disabled=true;
+    navigator.geolocation.getCurrentPosition(function(g){b.disabled=false;fijar(c,{lat:g.coords.latitude,lng:g.coords.longitude},true)},
+      function(er){b.disabled=false;aviso(er.code===1?"Ubicación bloqueada. Permítala en el navegador o marque el punto en el mapa.":"No se pudo obtener su ubicación. Marque el punto en el mapa.");abrirPicker(c)},
+      {enableHighAccuracy:true,timeout:15000});
+    return;
+  }
+  var p=abrirPicker(c),q=$(c).value.trim();
+  if(!p||!q||$(c).dataset.auto||puntos[c])return;
+  fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=es&limit=1&q="+encodeURIComponent(q))
+    .then(function(r){return r.json()}).then(function(j){
+      if(j&&j[0])fijar(c,{lat:j[0].lat,lng:j[0].lon},false);
+      else notaPunto(c,"No encontramos esa dirección. Toque el mapa para marcar el punto exacto.");
+    }).catch(function(){notaPunto(c,"No se pudo buscar la dirección. Toque el mapa para marcar el punto.")});
+});
+
 /* ---------- sitio propio con Firebase: ingreso, roles y datos ---------- */
 var subs=[];
 function cortar(){subs.forEach(function(u){try{u()}catch(e){}});subs=[]}
@@ -516,9 +593,10 @@ function tarjeta(s,rol){
   if(rol==="cliente"&&(s.estado==="solicitado"||s.estado==="asignado"))b+=btn(s.id,"cancelado","Cancelar pedido","danger");
   if(rol==="chofer"){
     if(s.estado==="solicitado")b+=btn(s.id,"asignado","Aceptar servicio","primary");
-    if(s.estado==="asignado")b+=btn(s.id,"en_camino","Salgo a recoger al cliente","primary");
-    if(s.estado==="en_camino")b+=btn(s.id,"a_bordo","Cliente a bordo","primary");
-    if(s.estado==="a_bordo")b+=btn(s.id,"esperando","Llegamos, espero afuera","primary")+btn(s.id,"finalizado","Finalizar servicio","");
+    var ir=function(pos,txt,t){return '<a class="btn" target="_blank" rel="noopener" href="'+esc(irUrl(pos,txt))+'">'+t+"</a>"};
+    if(s.estado==="asignado")b+=btn(s.id,"en_camino","Salgo a recoger al cliente","primary")+ir(s.origenPos,s.origen,"Ir a recoger en Google Maps");
+    if(s.estado==="en_camino")b+=btn(s.id,"a_bordo","Cliente a bordo","primary")+ir(s.origenPos,s.origen,"Ir a recoger en Google Maps");
+    if(s.estado==="a_bordo")b+=ir(s.destinoPos,s.destino,"Ir al destino en Google Maps")+btn(s.id,"esperando","Llegamos, espero afuera","primary")+btn(s.id,"finalizado","Finalizar servicio","");
     if(s.estado==="esperando")b+=btn(s.id,"a_bordo","Cliente a bordo otra vez","primary")+btn(s.id,"finalizado","Finalizar servicio","");
   }
   if(b)h+='<div class="btns">'+b+"</div>";
@@ -570,10 +648,10 @@ $("fPedido").addEventListener("submit",function(e){
   var d={estado:"solicitado",creado:Date.now(),horas:p.horas,veh:p.veh,armado:p.armado,
     origen:$("origen").value.trim(),destino:$("destino").value.trim(),fecha:$("fecha").value,hora:$("hora").value,
     nombre:$("nombre").value.trim(),tel:$("tel").value.trim(),notas:$("notas").value.trim(),
-    precio:precio(p),moneda:S.tarifas.moneda,chofer:"",placa:""};
+    precio:precio(p),moneda:S.tarifas.moneda,chofer:"",placa:"",origenPos:puntos.origen,destinoPos:puntos.destino};
   S.yo={nombre:d.nombre,tel:d.tel};lsSet("custodia.cliente",S.yo);
   $("bPedir").disabled=true;
-  crear(d).then(function(){aviso("Pedido enviado. Estamos buscando su chofer.");$("origen").value="";$("destino").value="";$("notas").value="";pintar()})
+  crear(d).then(function(){aviso("Pedido enviado. Estamos buscando su chofer.");$("origen").value="";$("destino").value="";$("notas").value="";limpiarPuntos();pintar()})
     .catch(function(){aviso("No se pudo enviar el pedido. Revise su conexión o sus permisos.")})
     .then(function(){$("bPedir").disabled=false});
 });
@@ -644,6 +722,7 @@ $("fPersonal").addEventListener("submit",function(e){
   $("nombre").value=S.yo.nombre||"";$("tel").value=S.yo.tel||"";
   $("chNombre").value=S.chofer.nombre||"";$("chPlaca").value=S.chofer.placa||"";
   ruta();pintarTarifas();pintar();setInterval(tic,1000);
+  document.querySelectorAll(".geo").forEach(function(x){x.hidden=EN_CLAUDE});
   if(EN_CLAUDE){
     window.claude.use("db").then(function(db){if(db)iniciarDb(db);else iniciarLocal()},iniciarLocal);
   }else{
