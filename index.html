@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Custodia · Protección personal</title>
 <meta name="claude:search" content="App de choferes ejecutivos de seguridad por paquetes de 4 u 8 horas. El cliente pide un vehículo blindado con chofer, armado si lo requiere; el chofer acepta, recoge, traslada y espera afuera; la central ve todos los servicios y edita tarifas. Prototipo en español con tres vistas: Cliente, Chofer y Central, parecido a una app de transporte privado con protección.">
+<meta name="theme-color" content="#09090a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -114,6 +118,8 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
 .tarifas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 [hidden]{display:none!important}
 .campo{display:flex;flex-direction:column;gap:8px}
+.brand{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.brand img{grid-row:span 2;border-radius:8px;border:1px solid var(--line)}
 .card,.stat{border-radius:6px}
 .px{font:500 .78rem var(--mono);color:var(--ink)!important;white-space:nowrap}
 .check b.px{float:right;margin-left:10px}
@@ -164,7 +170,7 @@ a.btn.primary{color:var(--accent-ink)}
 <header class="top">
   <div class="top-in">
     <div class="brand-row">
-      <div class="brand">Custodia<small>Protección personal a pedido · Bolivia</small></div>
+      <div class="brand"><img src="logo.svg" alt="" width="40" height="40">Custodia<small>Protección personal a pedido · Bolivia</small></div>
       <div class="lado">
         <div class="conn" id="conn" role="status"><i></i><span id="connTxt">Conectando…</span></div>
         <div class="quien" id="quien" hidden><span id="quienTxt"></span><button class="btn small" id="bSalir" type="button">Salir</button></div>
@@ -1107,6 +1113,7 @@ $("fPersonal").addEventListener("submit",function(e){
   if(EN_CLAUDE){
     window.claude.use("db").then(function(db){if(db)iniciarDb(db);else iniciarLocal()},iniciarLocal);
   }else{
+    if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(function(){});
     cargarMapa();
     cargar("firebase-config.js").then(function(){if(window.CUSTODIA_FIREBASE)iniciarFirebase(window.CUSTODIA_FIREBASE);else iniciarLocal()},iniciarLocal);
   }
