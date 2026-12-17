@@ -156,6 +156,7 @@ a.btn{text-decoration:none;text-align:center;color:var(--ink)}
 a.btn.primary{color:var(--accent-ink)}
 .mapa{height:230px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);position:relative;z-index:0}
 .mapa.grande{height:380px}
+.mapa.pantalla{position:fixed;inset:0;height:100dvh;z-index:9000;border-radius:0;border:0}
 .mapa .leaflet-control-zoom{border:1px solid var(--line)!important}
 .mapa .leaflet-control-zoom a{width:34px;height:34px;line-height:34px;font-size:20px}
 .pin{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);border:3px solid var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.45);display:grid;place-items:center;font:600 .8rem var(--body)}
@@ -542,6 +543,18 @@ function cargarMapa(){
 function capa(map){L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(map)}
 function pin(txt){return L.divIcon({className:"",html:'<div class="pin">'+esc(txt)+"</div>",iconSize:[34,34],iconAnchor:[17,17]})}
 function iniciales(n){return String(n||"?").trim().split(/\s+/).slice(0,2).map(function(x){return x.charAt(0).toUpperCase()}).join("")}
+function controlesMapa(map,el){
+  L.control.zoom({position:"bottomright",zoomInTitle:"Acercar",zoomOutTitle:"Alejar"}).addTo(map);
+  var C=L.Control.extend({options:{position:"bottomright"},onAdd:function(){
+    var d=L.DomUtil.create("div","leaflet-bar");
+    var f=L.DomUtil.create("a","",d);f.href="#";f.title="Pantalla completa";f.textContent="⛶";
+    var c=L.DomUtil.create("a","",d);c.href="#";c.title="Centrar en los choferes";c.textContent="◎";
+    L.DomEvent.disableClickPropagation(d);
+    L.DomEvent.on(f,"click",function(e){L.DomEvent.preventDefault(e);var on=el.classList.toggle("pantalla");document.body.style.overflow=on?"hidden":"";f.textContent=on?"✕":"⛶";setTimeout(function(){map.invalidateSize()},50)});
+    L.DomEvent.on(c,"click",function(e){L.DomEvent.preventDefault(e);var p=[];Object.keys(central.marcas).forEach(function(k){p.push(central.marcas[k].getLatLng())});if(p.length)map.fitBounds(p,{maxZoom:16,padding:[40,40]});else map.setView(CENTRO,12)});
+    return d}});
+  new C().addTo(map);
+}
 function ponerMapas(){
   if(!MAPA_OK)return;
   document.querySelectorAll(".mapa-hueco").forEach(function(h){
@@ -553,7 +566,7 @@ function ponerMapas(){
     if(!m.map.getBounds().pad(-0.2).contains(ll))m.map.panTo(ll);
   });
   if(!$("v-central").classList.contains("on"))return;
-  if(!central){central={map:L.map($("mapaCentral"),{zoomControl:true,scrollWheelZoom:true,doubleClickZoom:true,touchZoom:true,boxZoom:true,dragging:true,zoomSnap:.5,wheelPxPerZoomLevel:80,minZoom:3,maxZoom:19}),marcas:{},encuadrado:false};capa(central.map);central.map.setView(CENTRO,12)}
+  if(!central){central={map:L.map($("mapaCentral"),{zoomControl:false,scrollWheelZoom:true,doubleClickZoom:true,touchZoom:true,boxZoom:true,dragging:true,inertia:true,zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:90,wheelDebounceTime:30,minZoom:3,maxZoom:19,zoomAnimation:true}),marcas:{},encuadrado:false};capa(central.map);central.map.setView(CENTRO,12);controlesMapa(central.map,$("mapaCentral"))}
   central.map.invalidateSize();
   var vivos={},pts=[];
   S.servicios.forEach(function(s){
